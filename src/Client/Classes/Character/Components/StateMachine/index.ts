@@ -4,14 +4,15 @@ import CharacterComponentBase from "Shared/Classes/CharacterComponentBase";
 import type CharacterStateBase from "./States/CharacterStateBase";
 import type { Logger } from "@rbxts/log";
 import Log from "@rbxts/log";
-import States, { type StateName } from "./States";
+import CharacterStates, { type CharacterStateName } from "./States";
 
 export default class StateMachine extends CharacterComponentBase<Character> {
 	private readonly _logger: Logger = Log.ForContext(StateMachine);
 	private readonly _states: Record<string, CharacterStateBase> = {};
+	private readonly _reportedMissingStates = new Set<CharacterStateName>();
 
 	private _currentState!: CharacterStateBase;
-	private _currentStateName!: StateName;
+	private _currentStateName!: CharacterStateName;
 
 	public constructor(character: Character) {
 		super(character);
@@ -24,12 +25,15 @@ export default class StateMachine extends CharacterComponentBase<Character> {
 		this.TransitionTo("Idle");
 	}
 
-	public TransitionTo(state: StateName): void {
+	public TransitionTo(state: CharacterStateName): void {
 		if (state === this._currentStateName) return;
 
 		const nextState = this._states[state];
 		if (nextState === undefined) {
-			this._logger.Error("Cannot transition to {State}: state failed to load", state);
+			if (!this._reportedMissingStates.has(state)) {
+				this._reportedMissingStates.add(state);
+				this._logger.Error("Cannot transition to {State}: state failed to load", state);
+			}
 			return;
 		}
 
@@ -40,18 +44,20 @@ export default class StateMachine extends CharacterComponentBase<Character> {
 		this._currentStateName = state;
 	}
 
-	public GetState(): StateName {
+	public GetState(): CharacterStateName {
 		return this._currentStateName;
 	}
 
 	private _onUpdate(): void {
-		const nextState = this._currentState.Update();
+		const nextState = this._currentState?.Update();
 		if (nextState === undefined || nextState === this._currentStateName) return;
 		this.TransitionTo(nextState);
 	}
 
 	private _loadStates(): void {
-		for (const [name, state] of States) {
+		this._logger.Debug("Loading character states...");
+
+		for (const [name, state] of CharacterStates) {
 			try {
 				this._states[name] = this.Janitor.Add(new state(this, this.Character));
 				this._logger.Debug("Loaded {State} state", name);

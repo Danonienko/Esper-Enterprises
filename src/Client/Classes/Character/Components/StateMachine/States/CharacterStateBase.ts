@@ -1,7 +1,7 @@
 import Disposable from "Shared/Classes/Disposable";
 import type StateMachine from "..";
 import type Character from "Client/Classes/Character";
-import type { StateName } from ".";
+import type { CharacterStateName } from ".";
 
 export default abstract class CharacterStateBase extends Disposable {
 	protected readonly Context: StateMachine;
@@ -15,6 +15,6 @@ export default abstract class CharacterStateBase extends Disposable {
 	}
 
 	public abstract Enter(): void;
-	public abstract Update(): StateName | void;
+	public abstract Update(): CharacterStateName | void;
 	public abstract Exit(): void;
 }

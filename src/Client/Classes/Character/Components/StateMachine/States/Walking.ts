@@ -1,6 +1,6 @@
 import { ReplicatedStorage } from "@rbxts/services";
 import CharacterStateBase from "./CharacterStateBase";
-import type { StateName } from ".";
+import type { CharacterStateName } from ".";
 import type Sprint from "../../Sprint";
 import type Character from "Client/Classes/Character";
 import type StateMachine from "..";
@@ -17,7 +17,7 @@ export default class Walking extends CharacterStateBase {
 
 	public override Enter(): void {}
 
-	public override Update(): StateName | void {
+	public override Update(): CharacterStateName | void {
 		if (this.Character.Humanoid.MoveDirection.Magnitude < 0.1) return "Idle";
 
 		const wantsToSprint = ReplicatedStorage.TS.Inputs.CharacterContext.SprintAction.GetState() === true;
